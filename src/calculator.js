@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 'use strict';
 
-const USAGE = 'Usage: node src/calculator.js <number> <+|-|*|/> <number>';
+const USAGE = [
+  'Usage: node src/calculator.js <number> <+|-|*|/|%|**> <number>',
+  '       node src/calculator.js sqrt <number>',
+].join('\n');
 
-// Supported operations: addition (+), subtraction (-), multiplication (*), and division (/).
+// Supported operations: addition (+), subtraction (-), multiplication (*), division (/),
+// modulo (%), exponentiation (**), and square root (sqrt).
 function calculate(left, operator, right) {
   if (!Number.isFinite(left) || !Number.isFinite(right)) {
     throw new TypeError('Both operands must be finite numbers.');
@@ -21,9 +25,40 @@ function calculate(left, operator, right) {
         throw new RangeError('Division by zero is not allowed.');
       }
       return left / right;
+    case '%':
+      return modulo(left, right);
+    case '**':
+      return power(left, right);
     default:
       throw new Error(`Unsupported operation "${operator}".`);
   }
+}
+
+function modulo(a, b) {
+  if (!Number.isFinite(a) || !Number.isFinite(b)) {
+    throw new TypeError('Both operands must be finite numbers.');
+  }
+  if (b === 0) {
+    throw new RangeError('Modulo by zero is not allowed.');
+  }
+  return a % b;
+}
+
+function power(base, exponent) {
+  if (!Number.isFinite(base) || !Number.isFinite(exponent)) {
+    throw new TypeError('Both operands must be finite numbers.');
+  }
+  return base ** exponent;
+}
+
+function squareRoot(n) {
+  if (!Number.isFinite(n)) {
+    throw new TypeError('Operand must be a finite number.');
+  }
+  if (n < 0) {
+    throw new RangeError('Square root of a negative number is not allowed.');
+  }
+  return Math.sqrt(n);
 }
 
 function parseOperand(value) {
@@ -39,6 +74,14 @@ function parseOperand(value) {
 }
 
 function main(args) {
+  if (args[0] === 'sqrt') {
+    if (args.length !== 2) {
+      throw new Error(USAGE);
+    }
+    console.log(squareRoot(parseOperand(args[1])));
+    return;
+  }
+
   if (args.length !== 3) {
     throw new Error(USAGE);
   }
@@ -58,4 +101,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { calculate };
+module.exports = { calculate, modulo, power, squareRoot };
